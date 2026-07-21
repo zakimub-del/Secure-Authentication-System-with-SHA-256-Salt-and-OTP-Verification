@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card-wrapper">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <i class="bi bi-shield-lock-fill"></i>
+      </div>
+      <h1 class="auth-title">AuthSHA<span class="text-accent">256</span></h1>
+      <p class="auth-subtitle">Sistem Autentikasi Aman dengan SHA-256 + Salt</p>
+    </div>
+
+    <!-- Form -->
+    <form method="POST" action="{{ url_for('login') }}" id="loginForm" novalidate>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="bi bi-envelope me-1"></i>Email
+        </label>
+        <input type="email" name="email" class="form-control form-control-lg"
+               placeholder="Masukkan email Anda" required autofocus/>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="bi bi-lock me-1"></i>Password
+        </label>
+        <div class="input-group">
+          <input type="password" name="password" id="passwordInput"
+                 class="form-control form-control-lg"
+                 placeholder="Masukkan password" required/>
+          <button type="button" class="btn btn-outline-secondary toggle-pw"
+                  data-target="passwordInput">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg w-100 mt-2" id="loginBtn">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+      </button>
+    </form>
+
+    <hr class="my-4"/>
+
+    <p class="text-center text-muted mb-0 small">
+      Belum punya akun?
+      <a href="{{ url_for('register') }}" class="fw-semibold text-decoration-none">
+        Daftar sekarang
+      </a>
+    </p>
+
+    <!-- Info keamanan -->
+    <div class="auth-security-note mt-4">
+      <i class="bi bi-info-circle me-1"></i>
+      Password dienkripsi menggunakan <strong>SHA-256 + Salt</strong>. 
+      Maksimal <strong>3x</strong> percobaan gagal sebelum akun dikunci <strong>15 menit</strong>.
+    </div>
+
+  </div>
+</div>
+{% endblock %}

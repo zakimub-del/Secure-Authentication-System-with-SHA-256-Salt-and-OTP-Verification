@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Verifikasi OTP{% endblock %}
+
+{% block auth_content %}
+<div class="container">
+    <div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="col-md-5">
+            <div class="card shadow p-4">
+
+                <h2 class="text-center mb-4">
+                    Verifikasi OTP
+                </h2>
+
+                <p class="text-center">
+                    OTP dikirim ke:<br>
+                    <strong>{{ session.get('pre_auth_email', 'Email Tidak Terdeteksi') }}</strong>
+                </p>
+
+                <form method="POST" action="{{ url_for('verify_otp') }}">
+                    <div class="mb-3">
+                        <input type="text"
+                               name="otp_code"
+                               class="form-control form-control-lg text-center"
+                               maxlength="6"
+                               placeholder="Masukkan OTP"
+                               required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Verifikasi OTP
+                    </button>
+                </form>
+
+                <form method="POST" action="{{ url_for('resend_otp') }}" class="mt-3">
+                    <button type="submit" class="btn btn-warning w-100">
+                        Kirim Ulang OTP
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

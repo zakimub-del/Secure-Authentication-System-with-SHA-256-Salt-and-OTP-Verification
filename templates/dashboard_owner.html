@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Owner{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h2 class="page-title">Dashboard Owner</h2>
+    <p class="page-subtitle">Selamat datang, <strong>{{ user.full_name }}</strong> · {{ now.strftime('%A, %d %B %Y') }}</p>
+  </div>
+  <div class="badge bg-warning text-dark fs-6 px-3 py-2">
+    <i class="bi bi-crown-fill me-1"></i>OWNER
+  </div>
+</div>
+
+<!-- ── Stat Cards ── -->
+<div class="row g-4 mb-4">
+  {% set stats = [
+    ('Total Anggota',      total_member,              'people-fill',       'primary'),
+    ('Menunggu Approval',  status_stats.pending or 0, 'hourglass-split',   'warning'),
+    ('Akun Aktif',         status_stats.approved or 0,'check-circle-fill', 'success'),
+    ('Akun Ditolak',       status_stats.rejected or 0,'x-circle-fill',     'danger'),
+    ('Akses Dicabut',      status_stats.revoked or 0, 'slash-circle-fill', 'secondary'),
+    ('Login Hari Ini',     login_today,               'box-arrow-in-right','info'),
+    ('OTP Terverifikasi',  otp_verified,              'shield-check',      'teal'),
+    ('Akun Terkunci',      locked_accounts,           'lock-fill',         'dark'),
+  ] %}
+  {% for label, value, icon, color in stats %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card border-{{ color }}">
+      <div class="stat-icon text-{{ color }}">
+        <i class="bi bi-{{ icon }}"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ value }}</div>
+        <div class="stat-label">{{ label }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ── Recent Activity ── -->
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-activity me-2"></i>Aktivitas Terbaru</span>
+    <a href="{{ url_for('audit_log') }}" class="btn btn-sm btn-outline-primary">
+      Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Aksi</th>
+            <th>Keterangan</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in recent_logs %}
+          <tr>
+            <td class="text-nowrap small text-muted">
+              {{ log.created_at.strftime('%d/%m %H:%M') }}
+            </td>
+            <td>
+              <span class="badge {{ log_badge(log.action) }}">{{ log.action }}</span>
+            </td>
+            <td class="small">{{ log.description or '—' }}</td>
+            <td class="small text-muted">{{ log.ip_address or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-4">Belum ada aktivitas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Actions ── -->
+<div class="row g-3 mt-2">
+  <div class="col-md-4">
+    <a href="{{ url_for('member_list') }}" class="quick-action-card">
+      <i class="bi bi-people-fill fs-2 text-primary"></i>
+      <div class="mt-2 fw-semibold">Kelola Anggota</div>
+      <small class="text-muted">Setujui, tolak, atau cabut akses</small>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{{ url_for('audit_log') }}" class="quick-action-card">
+      <i class="bi bi-journal-text fs-2 text-info"></i>
+      <div class="mt-2 fw-semibold">Audit Log</div>
+      <small class="text-muted">Pantau seluruh aktivitas sistem</small>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{{ url_for('profile') }}" class="quick-action-card">
+      <i class="bi bi-person-circle fs-2 text-success"></i>
+      <div class="mt-2 fw-semibold">Profil Saya</div>
+      <small class="text-muted">Lihat informasi akun Anda</small>
+    </a>
+  </div>
+</div>
+{% endblock %}

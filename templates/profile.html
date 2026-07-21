@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Profil Saya{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2 class="page-title">Profil Saya</h2>
+  <p class="page-subtitle">Informasi akun dan detail keamanan</p>
+</div>
+
+<div class="row g-4">
+  <!-- Avatar & Identity -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm text-center">
+      <div class="card-body py-5">
+        <div class="member-avatar mx-auto mb-3" style="width:80px;height:80px;font-size:2rem">
+          {{ user.full_name[0]|upper }}
+        </div>
+        <h4 class="fw-bold mb-1">{{ user.full_name }}</h4>
+        <div class="mb-2">
+          {% if user.username %}
+          <span class="badge bg-primary fs-6">{{ user.username }}</span>
+          {% endif %}
+          <span class="badge bg-{% if user.role == 'owner' %}warning text-dark{% else %}info{% endif %} fs-6 ms-1">
+            {{ user.role|upper }}
+          </span>
+        </div>
+        <div class="badge bg-{% if user.status == 'approved' %}success{% else %}danger{% endif %} py-2 px-3">
+          <i class="bi bi-circle-fill me-1" style="font-size:.5rem"></i>
+          {{ user.status|upper }}
+        </div>
+        <hr/>
+        <div class="text-muted small">
+          <i class="bi bi-calendar3 me-1"></i>
+          Bergabung {{ user.created_at.strftime('%d %B %Y') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Info -->
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">
+        <i class="bi bi-person-fill me-2"></i>Data Diri
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          {% for label, value, icon in [
+            ('ID Anggota',   user.username or 'Belum dibuat', 'person-badge'),
+            ('Nama Lengkap', user.full_name,                  'person'),
+            ('Email',        user.email,                      'envelope'),
+            ('No. Telepon',  user.phone,                      'telephone'),
+            ('Alamat',       user.address,                    'geo-alt'),
+          ] %}
+          <dt class="col-sm-4 text-muted">
+            <i class="bi bi-{{ icon }} me-1"></i>{{ label }}
+          </dt>
+          <dd class="col-sm-8 fw-medium">{{ value }}</dd>
+          {% endfor %}
+        </dl>
+      </div>
+    </div>
+
+    <!-- Security Info -->
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <i class="bi bi-shield-lock-fill me-2 text-primary"></i>Informasi Keamanan
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted"><i class="bi bi-key me-1"></i>Metode Hash</dt>
+          <dd class="col-sm-8">
+            <span class="badge bg-primary">SHA-256</span>
+            <span class="badge bg-secondary ms-1">+ Salt (secrets.token_hex)</span>
+          </dd>
+
+          <dt class="col-sm-4 text-muted"><i class="bi bi-shield-check me-1"></i>OTP</dt>
+          <dd class="col-sm-8">
+            <span class="badge bg-info">6 Digit</span>
+            <span class="ms-1 text-muted small">berlaku 5 menit per sesi</span>
+          </dd>
+
+          <dt class="col-sm-4 text-muted"><i class="bi bi-exclamation-triangle me-1"></i>Percobaan Gagal</dt>
+          <dd class="col-sm-8">
+            <span class="badge bg-{% if user.failed_attempts >= 2 %}danger{% elif user.failed_attempts == 1 %}warning text-dark{% else %}success{% endif %}">
+              {{ user.failed_attempts }} / 3
+            </span>
+            {% if user.lock_until and user.lock_until > now %}
+            <span class="badge bg-danger ms-1">TERKUNCI</span>
+            {% endif %}
+          </dd>
+
+          <dt class="col-sm-4 text-muted"><i class="bi bi-clock-history me-1"></i>Session Timeout</dt>
+          <dd class="col-sm-8 text-muted small">30 menit tidak aktif</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Audit Log{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2 class="page-title">Audit Log</h2>
+  <p class="page-subtitle">Rekam jejak seluruh aktivitas sistem</p>
+</div>
+
+<!-- Action badges legend -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for action, color in [
+    ('REGISTER','primary'),('LOGIN_SUCCESS','success'),('LOGIN_FAIL','danger'),
+    ('OTP_GENERATED','info'),('OTP_SUCCESS','teal'),('OTP_FAIL','warning'),
+    ('APPROVE_MEMBER','success'),('REJECT_MEMBER','danger'),
+    ('REVOKE_MEMBER','secondary'),('REACTIVATE_MEMBER','info'),
+    ('LOGOUT','dark'),('ACCOUNT_LOCKED','danger')
+  ] %}
+  <span class="badge bg-{{ color }}">{{ action }}</span>
+  {% endfor %}
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-journal-text me-2"></i>Log Aktivitas ({{ logs|length }} entri)</span>
+    <small class="text-muted">Menampilkan 500 entri terbaru</small>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-sm mb-0" id="auditTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Waktu</th>
+            <th>Aksi</th>
+            <th>Pengguna</th>
+            <th>Keterangan</th>
+            <th>IP Address</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          {% set badge_map = {
+            'LOGIN_SUCCESS':'success','REGISTER':'primary',
+            'LOGIN_FAIL':'danger','OTP_FAIL':'warning','ACCOUNT_LOCKED':'danger',
+            'OTP_GENERATED':'info','OTP_SUCCESS':'success','OTP_EXPIRED':'warning',
+            'APPROVE_MEMBER':'success','REJECT_MEMBER':'danger',
+            'REVOKE_MEMBER':'secondary','REACTIVATE_MEMBER':'info',
+            'LOGOUT':'dark'
+          } %}
+          <tr>
+            <td class="text-muted small">{{ loop.index }}</td>
+            <td class="text-nowrap small">
+              {{ log.created_at.strftime('%d/%m/%Y %H:%M:%S') }}
+            </td>
+            <td>
+              <span class="badge bg-{{ badge_map.get(log.action, 'secondary') }}">
+                {{ log.action }}
+              </span>
+            </td>
+            <td class="small">
+              {% if log.full_name %}
+                <span class="fw-semibold">{{ log.full_name }}</span><br>
+                <span class="text-muted">{{ log.email }}</span>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="small">{{ log.description or '—' }}</td>
+            <td class="small text-muted">{{ log.ip_address or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              <i class="bi bi-journal fs-1 d-block mb-2 opacity-25"></i>
+              Belum ada data log.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$('#auditTable').DataTable({
+  order: [[0,'desc']],
+  language: { url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/id.json' },
+  pageLength: 25
+});
+</script>
+{% endblock %}

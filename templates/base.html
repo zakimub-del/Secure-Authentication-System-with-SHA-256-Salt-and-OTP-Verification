@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AuthSHA256{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if session.get('user_id') %}
+
+<div class="d-flex">
+
+    <div class="bg-dark text-white p-3"
+         style="width:250px;min-height:100vh;">
+
+        <h4>
+            <i class="bi bi-shield-lock-fill"></i>
+            AuthSHA256
+        </h4>
+
+        <hr>
+
+        <a href="{{ url_for('dashboard') }}"
+           class="btn btn-dark w-100 text-start mb-2">
+            Dashboard
+        </a>
+
+        {% if session.get('role') == 'owner' %}
+
+        <a href="{{ url_for('member_list') }}"
+           class="btn btn-dark w-100 text-start mb-2">
+            Daftar Anggota
+        </a>
+
+        <a href="{{ url_for('audit_log') }}"
+           class="btn btn-dark w-100 text-start mb-2">
+            Audit Log
+        </a>
+
+        {% endif %}
+
+        <a href="{{ url_for('profile') }}"
+           class="btn btn-dark w-100 text-start mb-2">
+            Profil
+        </a>
+
+        <a href="{{ url_for('logout') }}"
+           class="btn btn-danger w-100">
+            Logout
+        </a>
+
+    </div>
+
+    <div class="flex-grow-1">
+
+        <div class="bg-light border-bottom p-3">
+            <strong>{{ session.get('username','User') }}</strong>
+        </div>
+
+        <div class="container mt-3">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category,message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+        </div>
+
+        <div class="container-fluid p-4">
+
+            {% block content %}{% endblock %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="auth-wrapper">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="position:fixed;top:20px;right:20px;z-index:9999;width:400px;">
+                {% for category,message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block auth_content %}{% endblock %}
+
+</div>
+
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

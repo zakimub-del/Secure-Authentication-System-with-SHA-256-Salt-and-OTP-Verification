@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Anggota{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2 class="page-title">Dashboard Anggota</h2>
+  <p class="page-subtitle">Selamat datang, <strong>{{ user.full_name }}</strong></p>
+</div>
+
+<div class="row g-4">
+  <!-- Profile Card -->
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-body text-center py-5">
+        <div class="member-avatar mx-auto mb-3">
+          {{ user.full_name[0]|upper }}
+        </div>
+        <h4 class="fw-bold">{{ user.full_name }}</h4>
+        <div class="badge bg-success fs-6 px-3 py-2 mb-3">
+          <i class="bi bi-person-badge me-1"></i>{{ user.username or '—' }}
+        </div>
+        <div class="badge bg-{% if user.status == 'approved' %}success{% elif user.status == 'pending' %}warning text-dark{% else %}danger{% endif %} ms-2 py-2 px-3">
+          <i class="bi bi-circle-fill me-1" style="font-size:.6rem"></i>
+          {{ user.status|upper }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Card -->
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">
+        <i class="bi bi-person-lines-fill me-2"></i>Informasi Akun
+      </div>
+      <div class="card-body">
+        <table class="table table-borderless">
+          <tbody>
+            {% set info = [
+              ('ID Anggota',       user.username or '—',                     'person-badge'),
+              ('Nama Lengkap',     user.full_name,                           'person'),
+              ('Email',            user.email,                               'envelope'),
+              ('Nomor Telepon',    user.phone,                               'telephone'),
+              ('Alamat',           user.address,                             'geo-alt'),
+              ('Status Akun',      user.status|upper,                        'circle'),
+              ('Role',             user.role|upper,                          'shield'),
+              ('Terdaftar',        user.created_at.strftime('%d %B %Y %H:%M'), 'calendar'),
+            ] %}
+            {% for label, value, icon in info %}
+            <tr>
+              <td class="text-muted fw-semibold" style="width:180px">
+                <i class="bi bi-{{ icon }} me-2"></i>{{ label }}
+              </td>
+              <td class="fw-medium">{{ value }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Security Info -->
+<div class="card shadow-sm mt-4">
+  <div class="card-header">
+    <i class="bi bi-shield-lock-fill me-2 text-primary"></i>Informasi Keamanan Akun
+  </div>
+  <div class="card-body">
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-light">
+          <i class="bi bi-hash fs-2 text-primary"></i>
+          <div class="fw-bold mt-2">SHA-256 + Salt</div>
+          <small class="text-muted">Password diproteksi dengan enkripsi hash satu arah</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-light">
+          <i class="bi bi-phone fs-2 text-success"></i>
+          <div class="fw-bold mt-2">OTP Verifikasi</div>
+          <small class="text-muted">Kode 6 digit via email setiap login</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-light">
+          <i class="bi bi-lock fs-2 text-warning"></i>
+          <div class="fw-bold mt-2">Login Protection</div>
+          <small class="text-muted">Akun terkunci 15 menit setelah 3x gagal</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

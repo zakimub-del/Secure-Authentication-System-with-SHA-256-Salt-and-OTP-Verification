@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %}Daftar Anggota{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h2 class="page-title">Daftar Anggota</h2>
+    <p class="page-subtitle">Kelola persetujuan dan akses anggota</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% set pending_count = members | selectattr('status','equalto','pending') | list | length %}
+    {% if pending_count > 0 %}
+    <span class="badge bg-warning text-dark fs-6 px-3 py-2 align-self-center">
+      <i class="bi bi-hourglass-split me-1"></i>{{ pending_count }} Menunggu
+    </span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Filter Tabs -->
+<ul class="nav nav-pills mb-3" id="statusFilter">
+  <li class="nav-item">
+    <a class="nav-link active" href="#" data-filter="all">
+      Semua <span class="badge bg-secondary ms-1">{{ members|length }}</span>
+    </a>
+  </li>
+  {% for status, label, color in [
+    ('pending','Pending','warning'),
+    ('approved','Disetujui','success'),
+    ('rejected','Ditolak','danger'),
+    ('revoked','Dicabut','secondary')
+  ] %}
+  <li class="nav-item">
+    <a class="nav-link" href="#" data-filter="{{ status }}">
+      {{ label }}
+      <span class="badge bg-{{ color }} ms-1">
+        {{ members | selectattr('status','equalto',status) | list | length }}
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" id="membersTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>ID Anggota</th>
+            <th>Nama Lengkap</th>
+            <th>Email</th>
+            <th>Telepon</th>
+            <th>Status</th>
+            <th>Terdaftar</th>
+            <th class="text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in members %}
+          <tr data-status="{{ m.status }}">
+            <td class="text-muted small">{{ loop.index }}</td>
+            <td>
+              {% if m.username %}
+                <span class="badge bg-primary">{{ m.username }}</span>
+              {% else %}
+                <span class="badge bg-light text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="fw-semibold">{{ m.full_name }}</td>
+            <td class="small">{{ m.email }}</td>
+            <td class="small">{{ m.phone }}</td>
+            <td>
+              {% set sc = {'pending':'warning text-dark','approved':'success','rejected':'danger','revoked':'secondary'} %}
+              <span class="badge bg-{{ sc.get(m.status,'secondary') }}">
+                {{ m.status|upper }}
+              </span>
+            </td>
+            <td class="small text-muted">{{ m.created_at.strftime('%d/%m/%Y') }}</td>
+            <td class="text-center">
+              <div class="btn-group btn-group-sm">
+                {% if m.status == 'pending' %}
+                  <button class="btn btn-success btn-action"
+                          data-action="approve" data-id="{{ m.id }}"
+                          data-name="{{ m.full_name }}" title="Setujui">
+                    <i class="bi bi-check-lg"></i>
+                  </button>
+                  <button class="btn btn-danger btn-action"
+                          data-action="reject" data-id="{{ m.id }}"
+                          data-name="{{ m.full_name }}" title="Tolak">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                {% elif m.status == 'approved' %}
+                  <button class="btn btn-warning btn-action"
+                          data-action="revoke" data-id="{{ m.id }}"
+                          data-name="{{ m.full_name }}" title="Cabut Akses">
+                    <i class="bi bi-slash-circle"></i>
+                  </button>
+                {% elif m.status in ('rejected','revoked') %}
+                  <button class="btn btn-info btn-action"
+                          data-action="reactivate" data-id="{{ m.id }}"
+                          data-name="{{ m.full_name }}" title="Aktifkan Kembali">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                  </button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-5">
+              <i class="bi bi-people fs-1 d-block mb-2 opacity-25"></i>
+              Belum ada anggota terdaftar.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Konfirmasi Aksi</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        Apakah Anda yakin ingin melakukan aksi ini?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <form id="actionForm" method="POST">
+          <input type="hidden" name="action" id="actionInput"/>
+          <button type="submit" class="btn" id="confirmBtn">Konfirmasi</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// DataTable init
+$('#membersTable').DataTable({
+  language: {
+    url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/id.json'
+  },
+  columnDefs: [{ orderable: false, targets: 7 }]
+});
+
+// Status filter tabs
+document.querySelectorAll('#statusFilter .nav-link').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.querySelectorAll('#statusFilter .nav-link').forEach(l => l.classList.remove('active'));
+    this.classList.add('active');
+    const filter = this.dataset.filter;
+    document.querySelectorAll('#membersTable tbody tr[data-status]').forEach(row => {
+      row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+    });
+  });
+});
+
+// Action buttons → modal
+const modal    = new bootstrap.Modal(document.getElementById('confirmModal'));
+const actionLabels = {
+  approve:    { title:'Setujui Anggota',      btn:'success', text:'Anda akan menyetujui akun' },
+  reject:     { title:'Tolak Anggota',        btn:'danger',  text:'Anda akan menolak akun' },
+  revoke:     { title:'Cabut Akses',          btn:'warning', text:'Anda akan mencabut akses' },
+  reactivate: { title:'Aktifkan Kembali',     btn:'info',    text:'Anda akan mengaktifkan kembali akun' },
+};
+
+document.querySelectorAll('.btn-action').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const action = this.dataset.action;
+    const id     = this.dataset.id;
+    const name   = this.dataset.name;
+    const meta   = actionLabels[action] || {};
+
+    document.getElementById('modalTitle').textContent = meta.title || 'Konfirmasi';
+    document.getElementById('modalBody').innerHTML =
+      `${meta.text || 'Aksi untuk'}: <strong>${name}</strong>?`;
+    document.getElementById('confirmBtn').className = `btn btn-${meta.btn}`;
+    document.getElementById('confirmBtn').textContent = meta.title || 'Konfirmasi';
+    document.getElementById('actionForm').action = `/member/${id}/action`;
+    document.getElementById('actionInput').value = action;
+    modal.show();
+  });
+});
+</script>
+{% endblock %}
